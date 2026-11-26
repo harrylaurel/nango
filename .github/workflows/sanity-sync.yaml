@@ -6,7 +6,7 @@ on:
             - master
         paths:
             - packages/providers/providers.yaml
-            - packages/shared/flows.zero.json
+            - packages/shared/catalog.json
             - docs/integrations/all/*.mdx
             - docs/api-integrations/*.mdx
     workflow_dispatch:
@@ -70,7 +70,7 @@ jobs:
                           - 'docs/integrations/all/*.mdx'
                           - 'docs/api-integrations/*.mdx'
                       integrations:
-                          - 'packages/shared/flows.zero.json'
+                          - 'packages/shared/catalog.json'
 
     sync-apis:
         needs: [changes]

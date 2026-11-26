@@ -1,6 +1,9 @@
 import fs from 'node:fs/promises';
+import path from 'node:path';
 
 import { createClient } from '@sanity/client';
+
+import { readTemplateCatalog } from './template-catalog.js';
 
 import type { FlowsZeroJson, RunnableFunctionType } from '@nangohq/types';
 
@@ -35,9 +38,7 @@ console.log(`Config: dryRun=${dryRun}`);
 
 const sanity = createClient({ projectId, dataset, token, apiVersion, useCdn: false });
 
-const flowsPath = 'packages/shared/flows.zero.json';
-
-const flows = JSON.parse(await fs.readFile(flowsPath, 'utf8')) as FlowsZeroJson;
+const flows = await readTemplateCatalog((file) => fs.readFile(path.join('packages/shared', file), 'utf8'));
 
 // Map providerConfigKey -> its actual api doc _id. Not always `provider-${slug}`: that's only the
 // ID sanity-api-sync.ts assigns to *new* docs — a pre-existing doc for a slug keeps whatever _id
@@ -78,7 +79,7 @@ for (const [providerConfigKey, blocks] of entriesByProvider) {
     }
 
     if (blocks.length > 1) {
-        console.warn(`${providerConfigKey} has ${blocks.length} entries in flows.zero.json (expected 1), merging deterministically`);
+        console.warn(`${providerConfigKey} has ${blocks.length} entries in the catalog (expected 1), merging deterministically`);
     }
     const sorted = [...blocks].sort((a, b) => Number(!!a.symLinkTargetName) - Number(!!b.symLinkTargetName));
 
